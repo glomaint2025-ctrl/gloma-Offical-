@@ -8,7 +8,7 @@ export default function Terms() {
       eyebrow="Legal"
       description="The terms for using the Gloma International website, services and GlomaMind."
       crumb="Terms & Conditions"
-      updated="27 October 2026"
+      updated="20 November 2026"
     >
       <p>
         These Terms & Conditions ("Terms") govern your use of <a href={COMPANY.website}>glomaint.com</a>, the digital agency
@@ -40,25 +40,48 @@ export default function Terms() {
 
       <h2>4. WhatsApp and other messaging channels</h2>
       <p>
-        When you connect WhatsApp, you must also comply with the{' '}
-        <a href="https://www.whatsapp.com/legal/business-policy" target="_blank" rel="noopener noreferrer">WhatsApp Business Messaging Policy</a>,
-        the WhatsApp Business Terms of Service and Meta's Commerce Policy. You are responsible for obtaining your customers'
-        permission to message them, for your message templates, and for message fees Meta charges to your WhatsApp
-        Business Account. We may suspend a channel that puts the platform or other customers at risk.
+        GlomaMind connects to WhatsApp through Meta&apos;s WhatsApp Business Platform. When you connect a WhatsApp number you
+        accept Meta&apos;s WhatsApp Business terms during the connection, and you must comply with the{' '}
+        <a href="https://whatsappbusiness.com/policy/" target="_blank" rel="noopener noreferrer">WhatsApp Business Messaging Policy</a>,
+        the WhatsApp Business Terms and{' '}
+        <a href="https://www.facebook.com/policies_center/commerce" target="_blank" rel="noopener noreferrer">Meta&apos;s Commerce Policy</a>. In particular you agree to:
+      </p>
+      <ul>
+        <li>Message only people who gave you their number and agreed to hear from you, and stop messaging anyone who asks you to.</li>
+        <li>Reply freely only within 24 hours of a customer&apos;s last message; after that, use Meta-approved message templates.</li>
+        <li>Not use WhatsApp for products or services Meta restricts or prohibits (for example firearms, tobacco, drugs and medical products, adult products, or alcohol without meeting Meta&apos;s conditions).</li>
+        <li>Keep your WhatsApp business profile accurate, including a way for customers to contact you.</li>
+      </ul>
+      <p>
+        You are responsible for message fees Meta charges to your WhatsApp Business Account; you pay these to Meta directly.
+        GlomaMind&apos;s fees are for our software only and do not include WhatsApp messaging. Meta may restrict, suspend or end
+        access to WhatsApp for any business or for GlomaMind at its discretion, which can interrupt your WhatsApp channel; we will
+        tell you as soon as we can if that happens. We may suspend a channel that puts the platform or other customers at risk,
+        and we must stop a channel if Meta instructs us to.
       </p>
 
-      <h2>5. AI-generated replies</h2>
+      <h2>5. AI-generated replies and human support</h2>
       <p>
         GlomaMind generates replies from the information you provide. You are responsible for keeping that information
         accurate and up to date and for reviewing how the assistant answers. AI can make mistakes; GlomaMind is designed to
-        hand a conversation to your staff when it cannot find a reliable answer, and your staff can take over at any time.
+        hand a conversation to your staff when it cannot find a reliable answer or a customer asks for a person, and your staff
+        can take over at any time. You agree to keep a real way for customers to reach a person, such as your staff replying
+        in the GlomaMind inbox, a phone number or an email address.
+      </p>
+      <p>
+        GlomaMind provides first-line support for the GlomaMind software and your connection to it. Questions about your
+        WhatsApp Business Account, Meta billing or Meta enforcement may need to be resolved with Meta.
       </p>
 
       <h2>6. Your content and data</h2>
       <p>
-        You keep ownership of the content you upload and the conversations with your customers. You give us permission to
-        store and process it only to provide the service. You confirm you have the right to use that content. Personal data is
-        handled as described in our <TransitionLink to="/privacy-policy">Privacy Policy</TransitionLink>.
+        You keep ownership of the content you upload and the conversations with your customers. You authorise us to receive,
+        store and process your messaging data, including your customers&apos; WhatsApp messages, on your behalf and only to provide
+        GlomaMind to you, as you instruct through your settings. This includes sending message text and relevant extracts of your
+        knowledge base to our AI provider (Google Gemini) to generate replies. We do not use your conversations to train AI models
+        or for any other purpose of our own, and we do not share them with other customers. You confirm you have the right to use
+        your content and that you have given your customers any notices required by law. Personal data is handled as described in
+        our <TransitionLink to="/privacy-policy">Privacy Policy</TransitionLink>.
       </p>
 
       <h2>7. Fees and payment</h2>

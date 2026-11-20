@@ -6,7 +6,7 @@ import TransitionLink from '../components/TransitionLink.jsx';
 import usePageTitle from '../usePageTitle.js';
 
 const FEATURES = [
-  { title: 'WhatsApp & Telegram', text: 'Connect your official WhatsApp Business number or a Telegram bot. Customers chat in the app they already use.', icon: <><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></> },
+  { title: 'WhatsApp & Telegram', text: 'Connect your WhatsApp Business number or a Telegram bot. Customers chat in the app they already use.', icon: <><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></> },
   { title: 'Answers From Your Own Information', text: 'Upload product lists, prices, policies and FAQs (PDF, Word, Excel or your website). The assistant answers only from what you provide.', icon: <><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></> },
   { title: 'English, Sinhala & Singlish', text: 'Understands questions in English, Sinhala and Singlish, and replies in the customer\'s language.', icon: <><circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20" /></> },
   { title: 'Human Takeover', text: 'A shared inbox for your team. When the assistant is unsure it hands over, and any staff member can take over a chat in one click.', icon: <><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></> },
@@ -88,7 +88,7 @@ export default function GlomaMind() {
         <div className="container">
           <Reveal className="section-head" style={{ maxWidth: '800px', margin: '0 auto', textAlign: 'center' }}>
             <div className="eyebrow" style={{ justifyContent: 'center' }}>Responsible Messaging</div>
-            <SplitReveal>Designed for the Official WhatsApp Business Platform</SplitReveal>
+            <SplitReveal>Built on the WhatsApp Business Platform</SplitReveal>
             <p style={{ marginTop: 16 }}>
               GlomaMind connects to WhatsApp through the WhatsApp Business Platform by Meta. Businesses only reply to customers who contact them or who
               have agreed to receive messages, and every customer can ask to speak to a person. Read our{' '}
