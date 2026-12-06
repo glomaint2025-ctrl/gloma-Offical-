@@ -8,6 +8,7 @@ import CountUp from '../components/CountUp.jsx';
 import CtaBand from '../components/CtaBand.jsx';
 import { SERVICE_ICONS } from '../serviceIcons.jsx';
 import HeroScene from '../components/HeroScene.jsx';
+import WorkThumb from '../components/WorkThumb.jsx';
 
 const DEFAULT_HOME_SERVICES = [
   { id: '1', icon_key: 'web', title: 'Web Development', text: 'Fast, responsive, and scalable websites built to convert visitors into customers.' },
@@ -167,24 +168,12 @@ export default function Home() {
                   key={w.id || w.title || idx}
                   style={{ textDecoration: 'none' }}
                 >
-                  <div className="work-thumb" style={{ overflow: 'hidden' }}>
-                    {w.link && (w.category === 'web' || w.category === 'branding' || catLabel.includes('Web') || catLabel.includes('Brand')) ? (
-                      <iframe 
-                        src={w.link} 
-                        title={w.title}
-                        loading="lazy"
-                        tabIndex={-1}
-                        scrolling="no" 
-                        style={{ position: 'absolute', top: 0, left: 0, width: '400%', height: '400%', transform: 'scale(0.25)', transformOrigin: 'top left', border: 'none', pointerEvents: 'none' }} 
-                      />
-                    ) : w.img ? (
-                      <img 
-                        src={w.img} 
-                        alt={w.title} 
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }} 
-                      />
-                    ) : null}
-                  </div>
+                  <WorkThumb
+                    title={w.title}
+                    link={w.link}
+                    img={w.img}
+                    isSite={w.category === 'web' || w.category === 'branding' || catLabel.includes('Web') || catLabel.includes('Brand')}
+                  />
                   <div className="work-glyph">↗</div>
                   <div className="work-info"><div className="cat">{catLabel}</div><h3>{w.title}</h3></div>
                 </Reveal>

@@ -7,6 +7,10 @@ import { useEffect, useRef, useState } from 'react';
 //     stop it once the hero is scrolled mostly out of view and resume on return.
 //     The same applies while the browser tab is hidden.
 //  3. Visitors who prefer reduced motion get no WebGL scene at all.
+//  4. On phones the viewer is `unloadable`: once the hero leaves the viewport the
+//     scene and its WebGL memory are released, and it reloads (from cache) on the
+//     way back up. Holding it while the rest of the page loads pushed low-memory
+//     iPhones (e.g. iPhone X) over Safari's limit, crashing the tab to a white screen.
 const SPLINE_VIEWER_SRC = 'https://unpkg.com/@splinetool/viewer@2.0.203/build/spline-viewer.js';
 const SCENE_URL = 'https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode';
 
@@ -30,6 +34,7 @@ export default function HeroScene() {
   const stageRef = useRef(null);
   const viewerRef = useRef(null);
   const [enabled] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [lowMemory] = useState(() => window.matchMedia('(hover: none) and (pointer: coarse)').matches);
 
   useEffect(() => {
     if (!enabled) return;
@@ -83,7 +88,7 @@ export default function HeroScene() {
     <div className="hero-spline" ref={stageRef}>
       {enabled ? (
         <>
-          <spline-viewer ref={viewerRef} hint="none" loading="eager" url={SCENE_URL}></spline-viewer>
+          <spline-viewer ref={viewerRef} hint="none" loading="eager" url={SCENE_URL} {...(lowMemory ? { unloadable: '' } : {})}></spline-viewer>
           <div className="spline-fallback"><span className="loader" /></div>
         </>
       ) : null}
