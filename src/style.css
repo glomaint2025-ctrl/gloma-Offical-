@@ -576,6 +576,7 @@ spline-viewer::part(logo) {
   border-radius: 50%;
   filter: blur(10px);
   z-index: 0;
+  pointer-events: none;
 }
 
 .hero-blob.b1 {
@@ -626,6 +627,8 @@ spline-viewer::part(logo) {
   width: 100%;
   max-width: 560px;
   aspect-ratio: 4/3.6;
+  /* Isolate the WebGL canvas so its per-frame repaints don't invalidate the rest of the hero. */
+  contain: layout paint;
 }
 
 .hero-spline spline-viewer {
@@ -993,6 +996,8 @@ spline-viewer:defined ~ .spline-fallback { display: none; }
 .work-thumb {
   position: absolute; inset: 0;
   background: linear-gradient(150deg, var(--navy) 0%, var(--navy-soft) 55%, var(--yellow-deep) 140%);
+  /* The live-site previews are 400%-sized iframes; keep their paint inside the card. */
+  contain: strict;
 }
 
 .work-card::after {
@@ -1750,3 +1755,81 @@ html.lenis {
 .footer-company { font-size: 0.85rem; line-height: 1.6; margin-top: 14px; opacity: 0.85; }
 .footer-company a { color: inherit; }
 .footer-bottom-links { flex-wrap: wrap; }
+
+/* ---------- Founder profile ---------- */
+.founder-profile { align-items: center; }
+.founder-photo {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px -10px rgba(0,0,0,0.3);
+}
+.founder-summary {
+  margin-top: 16px;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  color: var(--text-heading);
+}
+.founder-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0;
+}
+.founder-facts dt {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--yellow-deep);
+  margin-bottom: 6px;
+}
+.founder-facts dd { margin: 0; color: var(--text-heading); font-weight: 500; }
+.founder-facts a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 900px) { .founder-facts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .founder-facts { grid-template-columns: 1fr; } }
+
+/* ---------- FAQ ---------- */
+.faq-list { max-width: 820px; margin: 0 auto; display: grid; gap: 12px; }
+.faq-item {
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 0 24px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.faq-item[open] { border-color: var(--yellow); background: var(--surface-hover); }
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 0;
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+  content: '+';
+  flex-shrink: 0;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--navy);
+  color: var(--yellow);
+  font-weight: 600;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-item[open] summary::after { transform: rotate(45deg); }
+.faq-item summary:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; border-radius: 6px; }
+.faq-item h2 { font-size: 1.05rem; margin: 0; color: var(--text-heading); }
+.faq-item p { margin: 0 0 20px; color: var(--text-body); line-height: 1.7; }
+
+/* ---------- Prerendered crawler content ----------
+   scripts/prerender-seo.mjs writes plain page content into #root so crawlers
+   that don't run JavaScript (most AI crawlers) can read it. React replaces it
+   on mount. */
+.seo-shell { max-width: 820px; margin: 0 auto; padding: 120px 20px 60px; color: var(--text-body); line-height: 1.7; }
+.seo-shell h1 { color: var(--text-heading); margin-bottom: 16px; }
+.seo-shell h2 { font-size: 1.15rem; color: var(--text-heading); margin: 28px 0 8px; }
+.seo-shell a { color: inherit; }

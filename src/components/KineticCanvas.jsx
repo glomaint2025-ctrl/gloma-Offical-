@@ -185,6 +185,13 @@ function initKineticGrid(canvas) {
     raf = requestAnimationFrame(animate);
   };
 
+  // Only animate while the header is on screen — the full grid redraw every
+  // frame otherwise competes with scrolling for the rest of the page.
+  const io = new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(raf);
+    raf = entry.isIntersecting ? requestAnimationFrame(animate) : 0;
+  });
+
   const onMouseMove = (e) => {
     const rect = container.getBoundingClientRect();
     targetMouse.x = e.clientX - rect.left;
@@ -212,9 +219,10 @@ function initKineticGrid(canvas) {
   container.addEventListener('mouseleave', onMouseLeave);
   container.addEventListener('click', onClick);
   window.addEventListener('resize', setSize);
-  raf = requestAnimationFrame(animate);
+  io.observe(container);
 
   return () => {
+    io.disconnect();
     cancelAnimationFrame(raf);
     container.removeEventListener('mousemove', onMouseMove);
     container.removeEventListener('mouseleave', onMouseLeave);

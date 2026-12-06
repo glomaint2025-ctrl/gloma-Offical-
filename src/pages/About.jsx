@@ -3,6 +3,8 @@ import Reveal from '../components/Reveal.jsx';
 import SplitReveal from '../components/SplitReveal.jsx';
 import CtaBand from '../components/CtaBand.jsx';
 import usePageTitle from '../usePageTitle.js';
+import TransitionLink from '../components/TransitionLink.jsx';
+import ArrowIcon from '../components/ArrowIcon.jsx';
 
 const MISSION_VISION = [
   { title: 'Vision', text: 'To become a global leader in digital empowerment, utilizing AI and advanced web technologies to create a new generation of self-reliant entrepreneurs and globally competitive digital brands.', icon: <><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></> },
@@ -92,6 +94,7 @@ export default function About() {
               <p style={{ fontSize: '1.1rem', lineHeight: 1.6, color: 'var(--text-body)' }}>
                 A creative entrepreneur and digital strategist specializing in transforming innovative ideas into high-impact commercial ventures.
               </p>
+              <TransitionLink to="/founder" className="btn btn-dark" style={{ marginTop: 24 }}>Read Full Profile <ArrowIcon /></TransitionLink>
             </Reveal>
           </div>
         </div>

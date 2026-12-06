@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import usePageTitle from '../usePageTitle.js';
 import TransitionLink from '../components/TransitionLink.jsx';
 import ArrowIcon from '../components/ArrowIcon.jsx';
@@ -7,6 +7,7 @@ import SplitReveal from '../components/SplitReveal.jsx';
 import CountUp from '../components/CountUp.jsx';
 import CtaBand from '../components/CtaBand.jsx';
 import { SERVICE_ICONS } from '../serviceIcons.jsx';
+import HeroScene from '../components/HeroScene.jsx';
 
 const DEFAULT_HOME_SERVICES = [
   { id: '1', icon_key: 'web', title: 'Web Development', text: 'Fast, responsive, and scalable websites built to convert visitors into customers.' },
@@ -31,7 +32,6 @@ const DEFAULT_HOME_REVIEWS = [
 
 export default function Home() {
   usePageTitle('Gloma International — Web, Branding & Digital Solutions');
-  const splineStageRef = useRef(null);
 
   const [services, setServices] = useState(DEFAULT_HOME_SERVICES);
   const [works, setWorks] = useState(DEFAULT_HOME_WORKS);
@@ -71,10 +71,7 @@ export default function Home() {
               </div>
             </div>
             <div className="hero-visual anim-fade-up anim-d2">
-              <div className="hero-spline" ref={splineStageRef}>
-                <spline-viewer hint="none" url="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"></spline-viewer>
-                <div className="spline-fallback"><span className="loader" /></div>
-              </div>
+              <HeroScene />
             </div>
           </div>
 
@@ -175,6 +172,8 @@ export default function Home() {
                       <iframe 
                         src={w.link} 
                         title={w.title}
+                        loading="lazy"
+                        tabIndex={-1}
                         scrolling="no" 
                         style={{ position: 'absolute', top: 0, left: 0, width: '400%', height: '400%', transform: 'scale(0.25)', transformOrigin: 'top left', border: 'none', pointerEvents: 'none' }} 
                       />

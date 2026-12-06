@@ -47,7 +47,9 @@ export default function Footer() {
             <ul>
               <li><TransitionLink to="/">Home</TransitionLink></li>
               <li><TransitionLink to="/about">About</TransitionLink></li>
+              <li><TransitionLink to="/founder">Founder &amp; CEO</TransitionLink></li>
               <li><TransitionLink to="/works">Works</TransitionLink></li>
+              <li><TransitionLink to="/faq">FAQ</TransitionLink></li>
               <li><TransitionLink to="/contact">Contact</TransitionLink></li>
             </ul>
           </div>

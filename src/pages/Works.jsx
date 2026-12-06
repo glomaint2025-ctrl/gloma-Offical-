@@ -73,6 +73,8 @@ export default function Works() {
                       <iframe 
                         src={p.link} 
                         title={p.title}
+                        loading="lazy"
+                        tabIndex={-1}
                         scrolling="no" 
                         style={{ position: 'absolute', top: 0, left: 0, width: '400%', height: '400%', transform: 'scale(0.25)', transformOrigin: 'top left', border: 'none', pointerEvents: 'none' }} 
                       />
