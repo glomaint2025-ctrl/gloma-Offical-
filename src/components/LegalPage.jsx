@@ -1,16 +1,11 @@
 import PageHeader from './PageHeader.jsx';
 import usePageTitle from '../usePageTitle.js';
 
-// Company identity shown on every legal page. Keep identical to the Business Registration (BR)
-// certificate and the Meta business portfolio: Meta compares them during verification.
-export const COMPANY = {
-  legalName: 'Gloma International Private Limited',
-  brand: 'Gloma International',
-  address: 'No 15/1/8, Mathagoda Junction, Pannipitiya, Kottawa, Sri Lanka',
-  phone: '011 711 0174',
-  email: 'info@glomaint.com',
-  website: 'https://glomaint.com',
-};
+import { COMPANY } from '../seo/site.js';
+
+// Company identity now lives in seo/site.js (shared with the structured data);
+// re-exported here so existing imports keep working.
+export { COMPANY };
 
 export default function LegalPage({ title, eyebrow, description, crumb, updated, children }) {
   usePageTitle(`${title} — Gloma International`);

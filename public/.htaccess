@@ -46,6 +46,10 @@
   # Route all /api requests to /api/index.php
   RewriteRule ^api(/.*)?$ /api/index.php [QSA,L]
 
+  # Serve prerendered pages (about.html, founder.html, faq.html, ...) at their clean URLs
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^([a-z0-9-]+)$ $1.html [L]
+
   # Fallback all client routes to index.html for React Router
   RewriteRule ^ index.html [L]
 </IfModule>

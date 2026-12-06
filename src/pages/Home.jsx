@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import usePageTitle from '../usePageTitle.js';
 import TransitionLink from '../components/TransitionLink.jsx';
 import ArrowIcon from '../components/ArrowIcon.jsx';
@@ -7,6 +7,8 @@ import SplitReveal from '../components/SplitReveal.jsx';
 import CountUp from '../components/CountUp.jsx';
 import CtaBand from '../components/CtaBand.jsx';
 import { SERVICE_ICONS } from '../serviceIcons.jsx';
+import HeroScene from '../components/HeroScene.jsx';
+import WorkThumb from '../components/WorkThumb.jsx';
 
 const DEFAULT_HOME_SERVICES = [
   { id: '1', icon_key: 'web', title: 'Web Development', text: 'Fast, responsive, and scalable websites built to convert visitors into customers.' },
@@ -31,7 +33,6 @@ const DEFAULT_HOME_REVIEWS = [
 
 export default function Home() {
   usePageTitle('Gloma International — Web, Branding & Digital Solutions');
-  const splineStageRef = useRef(null);
 
   const [services, setServices] = useState(DEFAULT_HOME_SERVICES);
   const [works, setWorks] = useState(DEFAULT_HOME_WORKS);
@@ -71,10 +72,7 @@ export default function Home() {
               </div>
             </div>
             <div className="hero-visual anim-fade-up anim-d2">
-              <div className="hero-spline" ref={splineStageRef}>
-                <spline-viewer hint="none" url="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"></spline-viewer>
-                <div className="spline-fallback"><span className="loader" /></div>
-              </div>
+              <HeroScene />
             </div>
           </div>
 
@@ -170,22 +168,12 @@ export default function Home() {
                   key={w.id || w.title || idx}
                   style={{ textDecoration: 'none' }}
                 >
-                  <div className="work-thumb" style={{ overflow: 'hidden' }}>
-                    {w.link && (w.category === 'web' || w.category === 'branding' || catLabel.includes('Web') || catLabel.includes('Brand')) ? (
-                      <iframe 
-                        src={w.link} 
-                        title={w.title}
-                        scrolling="no" 
-                        style={{ position: 'absolute', top: 0, left: 0, width: '400%', height: '400%', transform: 'scale(0.25)', transformOrigin: 'top left', border: 'none', pointerEvents: 'none' }} 
-                      />
-                    ) : w.img ? (
-                      <img 
-                        src={w.img} 
-                        alt={w.title} 
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', position: 'absolute', inset: 0 }} 
-                      />
-                    ) : null}
-                  </div>
+                  <WorkThumb
+                    title={w.title}
+                    link={w.link}
+                    img={w.img}
+                    isSite={w.category === 'web' || w.category === 'branding' || catLabel.includes('Web') || catLabel.includes('Brand')}
+                  />
                   <div className="work-glyph">↗</div>
                   <div className="work-info"><div className="cat">{catLabel}</div><h3>{w.title}</h3></div>
                 </Reveal>

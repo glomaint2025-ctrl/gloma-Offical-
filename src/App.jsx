@@ -14,6 +14,9 @@ import GlomaMind from './pages/GlomaMind.jsx';
 import PrivacyPolicy from './pages/PrivacyPolicy.jsx';
 import Terms from './pages/Terms.jsx';
 import DataDeletion from './pages/DataDeletion.jsx';
+import Founder from './pages/Founder.jsx';
+import Faq from './pages/Faq.jsx';
+import Seo from './seo/Seo.jsx';
 import AdminLayout from './admin/AdminLayout.jsx';
 import Leads from './admin/pages/Leads.jsx';
 import WorksAdmin from './admin/pages/WorksAdmin.jsx';
@@ -56,12 +59,15 @@ function PublicLayout() {
   return (
     <SeasonProvider>
       <SmoothScroll />
+      <Seo />
       <PageTransitionOverlay>
         <PageLoader />
         <Header />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
+          <Route path="/founder" element={<Founder />} />
+          <Route path="/faq" element={<Faq />} />
           <Route path="/services" element={<Services />} />
           <Route path="/works" element={<Works />} />
           <Route path="/reviews" element={<Reviews />} />
