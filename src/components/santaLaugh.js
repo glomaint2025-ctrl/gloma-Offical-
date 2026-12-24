@@ -6,18 +6,24 @@
   Browsers only let a page play sound after the visitor has interacted with
   it (a click, tap or key press). The first interaction loads the clip and
   unlocks it (iOS needs a play() inside that interaction); from then on
-  every sleigh pass laughs. Nothing is downloaded before that.
+  every sleigh pass laughs. Nothing is downloaded before that. onReady is
+  called once the sound is unlocked, so the caller can play it at once if
+  Santa is already on screen.
 */
 
 const SRC = '/assets/santa-ho-ho-ho.mp3';
 const VOLUME = 0.7;
 const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend'];
 
-export function createSantaLaugh() {
+export function createSantaLaugh({ onReady } = {}) {
   let audio = null;
   let ready = false;
 
   function unlock() {
+    // A swipe to scroll fires touchend but doesn't count as a tap for sound:
+    // keep waiting for a real one.
+    const ua = navigator.userActivation;
+    if (ua && !ua.isActive) return;
     UNLOCK_EVENTS.forEach((ev) => window.removeEventListener(ev, unlock));
     try {
       audio = new Audio(SRC);
@@ -30,8 +36,9 @@ export function createSantaLaugh() {
         audio.currentTime = 0;
         audio.muted = false;
         ready = true;
+        if (onReady) onReady();
       };
-      if (p && p.then) p.then(done).catch(() => { audio.muted = false; ready = true; });
+      if (p && p.then) p.then(done).catch(() => { audio.muted = false; ready = true; if (onReady) onReady(); });
       else done();
     } catch (e) { /* no audio on this device */ }
   }
