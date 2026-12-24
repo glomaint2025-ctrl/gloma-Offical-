@@ -1,5 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
 import { SeasonProvider } from './SeasonContext.jsx';
+import SeasonalFx from './components/SeasonalFx.jsx';
 import PageTransitionOverlay from './components/PageTransitionOverlay.jsx';
 import PageLoader from './components/PageLoader.jsx';
 import Header from './components/Header.jsx';
@@ -59,6 +60,7 @@ function PublicLayout() {
   return (
     <SeasonProvider>
       <SmoothScroll />
+      <SeasonalFx />
       <Seo />
       <PageTransitionOverlay>
         <PageLoader />
