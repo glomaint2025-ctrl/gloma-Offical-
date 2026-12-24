@@ -13,7 +13,7 @@ import { useSeason } from '../SeasonContext.jsx';
 */
 
 const CHRISTMAS_STYLES = ['snow', 'sparkle', 'lights', 'sleigh'];
-const DEFAULT_CHRISTMAS_STYLE = 'lights';
+const DEFAULT_CHRISTMAS_STYLE = 'sleigh';
 
 function pickStyle() {
   const forced = new URLSearchParams(window.location.search).get('fx');
