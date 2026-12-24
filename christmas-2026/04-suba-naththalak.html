@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="shared.css">
+<style>
+.post {
+  background: radial-gradient(circle at 50% 40%, #ffd45a, var(--gold) 55%, #f0b000 100%);
+  color: var(--navy);
+}
+/* big faceted star */
+.star { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); width: 300px; height: 300px; }
+.star svg { width: 100%; height: 100%; overflow: visible; }
+
+/* light string across the top */
+.lights { position: absolute; left: -20px; right: -20px; top: 0; height: 120px; }
+.lights svg { width: 100%; height: 100%; }
+
+.copy { position: absolute; left: 0; right: 0; top: 440px; text-align: center; }
+.si { font-family: 'Noto Sans Sinhala'; font-weight: 800; font-size: 104px; line-height: 1.25; color: var(--navy); }
+.en { margin-top: 18px; font-family: 'Playfair Display'; font-style: italic; font-weight: 700; font-size: 58px; color: var(--navy); }
+.en span { font-family: 'Poppins'; font-style: normal; font-weight: 300; }
+.ny { display: inline-block; margin-top: 30px; padding: 14px 38px; border-radius: 50px; background: var(--navy); color: var(--gold); font-size: 26px; font-weight: 600; letter-spacing: 3px; }
+
+.foot { position: absolute; left: 70px; right: 70px; bottom: 56px; display: flex; align-items: center; justify-content: space-between; }
+.foot img { height: 104px; padding: 14px 22px; background: #fff; border-radius: 16px; box-shadow: 0 10px 30px rgba(10,23,72,0.18); }
+.foot .url { font-size: 23px; font-weight: 600; letter-spacing: 1.5px; color: var(--navy); }
+.corner { position: absolute; width: 180px; height: 180px; opacity: 0.16; }
+</style></head>
+<body>
+<div class="post">
+  <div class="snow" id="snow"></div>
+
+  <div class="lights">
+    <svg viewBox="0 0 1120 120" preserveAspectRatio="none">
+      <path d="M0,20 Q140,95 280,30 T560,30 T840,30 T1120,20" fill="none" stroke="#0a1748" stroke-width="2.5" opacity="0.6"/>
+      <g id="bulbs"></g>
+    </svg>
+  </div>
+
+  <div class="star">
+    <svg viewBox="-150 -150 300 300">
+      <circle r="140" fill="#fff" opacity="0.18"/>
+      <circle r="105" fill="#fff" opacity="0.18"/>
+      <!-- 8 facets: alternate navy tones, like the logo bevels -->
+      <g id="facets"></g>
+    </svg>
+  </div>
+
+  <div class="copy">
+    <div class="si">සුබ නත්තලක් වේවා!</div>
+    <div class="en">Merry Christmas <span>&amp;</span> Happy Holidays</div>
+    <div class="ny">HAPPY NEW YEAR 2027</div>
+  </div>
+
+  <div class="foot"><img src="logo-light-bg.png" alt="Gloma International"><span class="url">glomaint.com</span></div>
+</div>
+<script src="snow.js"></script>
+<script>
+snow(document.getElementById('snow'), 80, 5, { color: '#fff', max: 8, op: 0.7 });
+
+// faceted 5-point star
+const f = document.getElementById('facets');
+const R = 110, r = 44, pts = [];
+for (let i = 0; i < 10; i++) {
+  const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R;
+  pts.push([Math.cos(a) * rad, Math.sin(a) * rad]);
+}
+for (let i = 0; i < 10; i++) {
+  const [x1, y1] = pts[i], [x2, y2] = pts[(i + 1) % 10];
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+  p.setAttribute('points', `0,0 ${x1},${y1} ${x2},${y2}`);
+  p.setAttribute('fill', i % 2 ? '#0a1748' : '#22388c');
+  f.appendChild(p);
+}
+
+// bulbs along the string
+const b = document.getElementById('bulbs');
+const path = document.querySelector('.lights path');
+const L = path.getTotalLength();
+const cols = ['#0a1748', '#ffffff', '#c0392b', '#ffffff', '#0a1748', '#2ecc71'];
+for (let i = 1; i < 16; i++) {
+  const pt = path.getPointAtLength(L * i / 16);
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+  g.setAttribute('transform', `translate(${pt.x},${pt.y + 4})`);
+  g.innerHTML = `<rect x="-5" y="-2" width="10" height="9" rx="2" fill="#0a1748"/>
+    <ellipse cx="0" cy="20" rx="9" ry="14" fill="${cols[i % cols.length]}" stroke="#0a1748" stroke-width="1.5"/>`;
+  b.appendChild(g);
+}
+</script>
+</body></html>

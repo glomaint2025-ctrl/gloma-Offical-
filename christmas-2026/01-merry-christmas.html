@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="shared.css">
+<style>
+.post {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255,198,41,0.18), transparent 42%),
+    radial-gradient(circle at 50% 30%, #1a2f7a 0%, var(--navy) 45%, var(--navy-deep) 100%);
+  color: #fff;
+}
+/* hanging ornaments */
+.orn { position: absolute; top: 0; display: flex; flex-direction: column; align-items: center; }
+.orn .string { width: 2px; background: linear-gradient(var(--gold), rgba(255,198,41,0.5)); }
+.orn .cap { width: 22px; height: 14px; border-radius: 4px 4px 2px 2px; background: linear-gradient(90deg,#b88a1c,#ffe08a,#b88a1c); }
+.orn .ball { border-radius: 50%; position: relative; box-shadow: 0 18px 40px rgba(0,0,0,0.35); }
+.orn .ball::after {
+  content: ''; position: absolute; left: 22%; top: 16%; width: 28%; height: 22%;
+  border-radius: 50%; background: rgba(255,255,255,0.55); filter: blur(4px);
+}
+.ball.gold { background: radial-gradient(circle at 35% 30%, #fff1b8, var(--gold) 35%, #a87400 100%); }
+.ball.navy { background: radial-gradient(circle at 35% 30%, #5d7be0, #1b318a 45%, #060f3a 100%); border: 2px solid rgba(255,198,41,0.6); }
+.ball.white { background: radial-gradient(circle at 35% 30%, #fff, #dfe5f5 50%, #8e9bc4 100%); }
+
+/* faceted G ornament (nod to the logo) */
+.g-orn { position: absolute; left: 50%; top: 0; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; }
+.g-orn .string { width: 2px; height: 150px; background: linear-gradient(var(--gold), rgba(255,198,41,0.6)); }
+.g-orn .cap { width: 34px; height: 20px; border-radius: 5px; background: linear-gradient(90deg,#b88a1c,#ffe08a,#b88a1c); }
+.g-orn .disc {
+  width: 250px; height: 250px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fffaf0, #f3efe5 55%, #c9cfe0 100%);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 6px rgba(255,198,41,0.85), 0 0 80px rgba(255,198,41,0.45), 0 30px 60px rgba(0,0,0,0.4);
+}
+.g-orn .disc img { width: 150px; }
+
+.copy { position: absolute; left: 0; right: 0; top: 560px; text-align: center; }
+.kicker { font-size: 26px; font-weight: 400; letter-spacing: 6px; text-transform: uppercase; color: rgba(255,255,255,0.8); }
+.title { margin-top: 14px; line-height: 0.95; }
+.title .merry { display: block; font-family: 'Poppins'; font-weight: 800; font-size: 112px; letter-spacing: 4px; }
+.title .xmas { display: block; font-family: 'Playfair Display'; font-style: italic; font-weight: 700; font-size: 150px; color: var(--gold); text-shadow: 0 0 40px rgba(255,198,41,0.35); }
+.sub { margin-top: 26px; font-size: 25px; font-weight: 300; color: rgba(255,255,255,0.82); }
+
+.foot { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; display: flex; align-items: center; justify-content: center; gap: 20px; border-top: 1px solid rgba(255,198,41,0.3); background: rgba(5,12,43,0.55); }
+.foot .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.foot span { font-size: 22px; letter-spacing: 2px; color: rgba(255,255,255,0.85); }
+.foot b { color: var(--gold); font-weight: 600; }
+</style></head>
+<body>
+<div class="post">
+  <div class="snow" id="snow"></div>
+
+  <div class="orn" style="left:120px"><div class="string" style="height:210px"></div><div class="cap"></div><div class="ball gold" style="width:96px;height:96px"></div></div>
+  <div class="orn" style="left:250px"><div class="string" style="height:90px"></div><div class="cap"></div><div class="ball navy" style="width:76px;height:76px"></div></div>
+  <div class="orn" style="left:830px"><div class="string" style="height:110px"></div><div class="cap"></div><div class="ball white" style="width:80px;height:80px"></div></div>
+  <div class="orn" style="left:940px"><div class="string" style="height:240px"></div><div class="cap"></div><div class="ball gold" style="width:70px;height:70px"></div></div>
+
+  <div class="g-orn"><div class="string"></div><div class="cap"></div><div class="disc"><img src="logo-light-bg.png" alt=""></div></div>
+
+  <div class="copy">
+    <div class="kicker">Wishing you a</div>
+    <h1 class="title"><span class="merry">MERRY</span><span class="xmas">Christmas</span></h1>
+    <p class="sub">May your season sparkle with joy, peace &amp; new beginnings.</p>
+  </div>
+
+  <div class="foot"><span><b>GLOMA</b> INTERNATIONAL</span><i class="dot"></i><span>glomaint.com</span></div>
+</div>
+<script src="snow.js"></script>
+<script>snow(document.getElementById('snow'), 170, 7);</script>
+</body></html>
