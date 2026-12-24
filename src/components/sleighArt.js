@@ -1,7 +1,8 @@
 /*
   Illustrated sleigh for the Christmas overlay: Santa in a red and gold
   sleigh pulled by two reindeer, facing right. Two frames (legs reaching and
-  legs tucked) are swapped while it flies to give a gallop.
+  legs tucked) are swapped while it flies to give a gallop, and Santa's
+  waving arm is a separate sprite so it can swing.
 
   Drawn in a 600 x 220 box; the sleigh sits on the left, the reindeer on the
   right. SeasonalFx turns each frame into an image once and draws that.
@@ -101,12 +102,6 @@ function sleigh() {
     <!-- belt -->
     <rect x="84" y="112" width="64" height="9" rx="2" fill="url(#leather)"/>
     <rect x="111" y="110" width="14" height="13" rx="2" fill="none" stroke="url(#goldStroke)" stroke-width="3"/>
-    <!-- waving arm -->
-    <path d="M136,94 C148,84 156,72 160,58" stroke="url(#sleeve)" stroke-width="14" fill="none" stroke-linecap="round"/>
-    <path d="M156,66 L162,56" stroke="${C.furEdge}" stroke-width="17" stroke-linecap="round"/><path d="M156,66 L162,56" stroke="url(#fur)" stroke-width="14" stroke-linecap="round"/>
-    <ellipse cx="164" cy="48" rx="7.5" ry="8.5" fill="url(#glove)"/>
-    <path d="M158,46 C156,41 159,38 162,40" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round" fill="none"/>
-    <ellipse cx="166" cy="45" rx="2" ry="3" fill="#fff" opacity="0.25"/>
     <!-- rein arm -->
     <path d="M106,98 C118,108 134,112 147,112" stroke="url(#sleeveDark)" stroke-width="13" fill="none" stroke-linecap="round"/>
     <path d="M143,108 L145,117" stroke="url(#fur)" stroke-width="7" stroke-linecap="round"/>
@@ -149,9 +144,8 @@ function sleigh() {
   </g>`;
 }
 
-function frame(legs) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SLEIGH_W} ${SLEIGH_H}" width="${SLEIGH_W}" height="${SLEIGH_H}">
-  <defs>
+function defs() {
+  return `  <defs>
     <radialGradient id="coat" cx="0.35" cy="0.25" r="0.85"><stop offset="0" stop-color="#ef4a53"/><stop offset="0.55" stop-color="#c8202c"/><stop offset="1" stop-color="#7a0f18"/></radialGradient>
     <linearGradient id="sleeve" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8404a"/><stop offset="1" stop-color="#a5161f"/></linearGradient>
     <linearGradient id="sleeveDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b81c27"/><stop offset="1" stop-color="#6f0d15"/></linearGradient>
@@ -177,7 +171,12 @@ function frame(legs) {
     <radialGradient id="noseGlow">
       <stop offset="0" stop-color="#ff6060" stop-opacity="0.9"/><stop offset="1" stop-color="#ff2020" stop-opacity="0"/>
     </radialGradient>
-  </defs>
+  </defs>`;
+}
+
+function frame(legs) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SLEIGH_W} ${SLEIGH_H}" width="${SLEIGH_W}" height="${SLEIGH_H}">
+${defs()}
   <!-- traces from the sleigh to the reindeer, and the reins -->
   <path d="M214,140 C260,150 300,140 344,128 C390,118 420,112 470,104" stroke="${C.goldDark}" stroke-width="2" fill="none"/>
   <path d="M151,112 C220,104 300,104 380,98 C420,95 450,92 500,88" stroke="#7a4a22" stroke-width="1.6" fill="none"/>
@@ -188,3 +187,19 @@ function frame(legs) {
 }
 
 export const SLEIGH_FRAMES = [frame('reach'), frame('tuck')];
+
+/*
+  Santa's waving arm, drawn separately so SeasonalFx can swing it from the
+  shoulder. ARM_BOX is the part of the 600 x 220 artwork the sprite covers,
+  and ARM_PIVOT the shoulder, both in artwork coordinates.
+*/
+export const ARM_BOX = { x: 120, y: 30, w: 60, h: 76 };
+export const ARM_PIVOT = { x: 136, y: 96 };
+export const SLEIGH_ARM = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${ARM_BOX.x} ${ARM_BOX.y} ${ARM_BOX.w} ${ARM_BOX.h}" width="${ARM_BOX.w}" height="${ARM_BOX.h}">
+  ${defs()}
+    <path d="M136,94 C148,84 156,72 160,58" stroke="url(#sleeve)" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M156,66 L162,56" stroke="${C.furEdge}" stroke-width="17" stroke-linecap="round"/><path d="M156,66 L162,56" stroke="url(#fur)" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="164" cy="48" rx="7.5" ry="8.5" fill="url(#glove)"/>
+    <path d="M158,46 C156,41 159,38 162,40" stroke="#2a2a2a" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="166" cy="45" rx="2" ry="3" fill="#fff" opacity="0.25"/>
+</svg>`;

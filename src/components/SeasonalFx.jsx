@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useSeason } from '../SeasonContext.jsx';
-import { SLEIGH_FRAMES, SLEIGH_W, SLEIGH_H } from './sleighArt.js';
+import { SLEIGH_FRAMES, SLEIGH_W, SLEIGH_H, SLEIGH_ARM, ARM_BOX, ARM_PIVOT } from './sleighArt.js';
+import { createChristmasSound } from './christmasSound.js';
 
 /*
   Seasonal overlay: one fixed, click-through canvas drawn on top of the whole
@@ -11,8 +12,10 @@ import { SLEIGH_FRAMES, SLEIGH_W, SLEIGH_H } from './sleighArt.js';
     sparkle  gold and white glitter drifting down, twinkling
     lights   a string of twinkling lights under the header, plus light snow
     sleigh   light snow, and an illustrated Santa sleigh with a trail of gold
-             dust crosses every 45 seconds, dropping gifts that tumble down
-             (artwork in sleighArt.js)
+             dust crosses every 45 seconds, waving and dropping gifts that
+             tumble down, with sleigh bells and a "Ho ho ho!" once the
+             visitor has interacted with the page (artwork in sleighArt.js,
+             sound in christmasSound.js)
 */
 
 const CHRISTMAS_STYLES = ['snow', 'sparkle', 'lights', 'sleigh'];
@@ -62,6 +65,7 @@ function startChristmas(canvas, style) {
   const sprites = {};
   let lights = [];
   let sleigh = null, nextSleigh = 0;
+  const sound = style === 'sleigh' && !reduced ? createChristmasSound() : null;
   const trail = [];
 
   function isDark() {
@@ -308,7 +312,7 @@ function startChristmas(canvas, style) {
 
   // The illustration (sleighArt.js) is rasterised once per size, so each
   // frame only draws a bitmap.
-  let sleighFrames = null, sleighFramesW = 0;
+  let sleighFrames = null, sleighArm = null, sleighFramesW = 0;
 
   function sleighWidth() {
     return W < 700 ? 230 : 380;
@@ -319,16 +323,22 @@ function startChristmas(canvas, style) {
     if (sleighFramesW === w) return;
     sleighFramesW = w;
     const h = (w * SLEIGH_H) / SLEIGH_W;
+    const k = w / SLEIGH_W;
+    const sources = [...SLEIGH_FRAMES, SLEIGH_ARM];
+    const sizes = [...SLEIGH_FRAMES.map(() => [w, h]), [ARM_BOX.w * k, ARM_BOX.h * k]];
     const out = [];
-    SLEIGH_FRAMES.forEach((svg, i) => {
+    sources.forEach((svg, i) => {
       const img = new Image();
       img.onload = () => {
         const c = document.createElement('canvas');
-        c.width = Math.ceil(w * dpr);
-        c.height = Math.ceil(h * dpr);
+        c.width = Math.ceil(sizes[i][0] * dpr);
+        c.height = Math.ceil(sizes[i][1] * dpr);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         out[i] = c;
-        if (out.filter(Boolean).length === SLEIGH_FRAMES.length && sleighFramesW === w) sleighFrames = out;
+        if (out.filter(Boolean).length === sources.length && sleighFramesW === w) {
+          sleighArm = out.pop();
+          sleighFrames = out;
+        }
       };
       img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     });
@@ -339,7 +349,9 @@ function startChristmas(canvas, style) {
       start: t,
       dur: W < 700 ? 9 : 14,
       y0: headerBottom + 130 + Math.random() * Math.max(40, H * 0.15),
+      saidHo: false,
     };
+    if (sound) sound.startPass(sleigh.dur);
   }
 
   function warmGlowSprite() {
@@ -412,11 +424,30 @@ function startChristmas(canvas, style) {
     ctx.drawImage(glow, x + 130 * k - gs / 2, y + 120 * k - gs / 2, gs, gs);
     ctx.globalAlpha = 1;
 
+    if (sound) {
+      sound.setPan(((x + w * 0.3) / W) * 2 - 1);
+      if (!sleigh.saidHo && p > 0.28) {
+        sleigh.saidHo = true;
+        sound.hoHoHo();
+      }
+    }
+
     const img = sleighFrames[Math.floor(t * 7) % sleighFrames.length];
     ctx.save();
     ctx.translate(x + w / 2, y + h / 2);
     ctx.rotate(angle);
     ctx.drawImage(img, -w / 2, -h / 2, w, h);
+    // Santa waves: the arm swings from the shoulder
+    if (sleighArm) {
+      const wave = Math.sin(t * 7.5) * 0.3 + 0.08; // stays clear of the hat
+      ctx.translate(-w / 2 + ARM_PIVOT.x * k, -h / 2 + ARM_PIVOT.y * k);
+      ctx.rotate(wave);
+      ctx.drawImage(
+        sleighArm,
+        (ARM_BOX.x - ARM_PIVOT.x) * k, (ARM_BOX.y - ARM_PIVOT.y) * k,
+        ARM_BOX.w * k, ARM_BOX.h * k,
+      );
+    }
     ctx.restore();
   }
 
@@ -555,6 +586,7 @@ function startChristmas(canvas, style) {
     cancelAnimationFrame(rafId);
     clearInterval(headerTimer);
     themeObserver.disconnect();
+    if (sound) sound.dispose();
     window.removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', onVisibility);
   };
