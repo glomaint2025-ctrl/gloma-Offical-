@@ -12,8 +12,11 @@ import { createSantaLaugh } from './santaLaugh.js';
     sparkle  gold and white glitter drifting down, twinkling
     lights   a string of twinkling lights under the header, plus light snow
     sleigh   light snow, and an illustrated Santa sleigh with a trail of gold
-             dust crosses every 45 seconds, waving and dropping gifts that
-             tumble down, and laughing once the visitor has clicked or tapped
+             dust crosses the screen, waving and dropping gifts that tumble
+             down; it comes back 15 seconds after it leaves. Once the visitor
+             has clicked or tapped, Santa's laugh and sleigh bells play while
+             he is on screen.
+             Between passes a few gifts drift down from the top on their own
              (artwork in sleighArt.js, laugh in santaLaugh.js)
 
   Phones and low-power devices get a lighter version: a lower-resolution
@@ -23,6 +26,7 @@ import { createSantaLaugh } from './santaLaugh.js';
 
 const CHRISTMAS_STYLES = ['snow', 'sparkle', 'lights', 'sleigh'];
 const DEFAULT_CHRISTMAS_STYLE = 'sleigh';
+const SLEIGH_GAP = 15; // seconds between Santa leaving and coming back
 
 function pickStyle() {
   const forced = new URLSearchParams(window.location.search).get('fx');
@@ -361,6 +365,7 @@ function startChristmas(canvas, style) {
     measureHeader();
     sleigh = {
       laughed: false,
+      left: false,
       start: t,
       dur: W < 700 ? 9 : 14,
       y0: headerBottom + 130 + Math.random() * Math.max(40, H * 0.15),
@@ -383,6 +388,12 @@ function startChristmas(canvas, style) {
     if (!sleigh || !sleighFrames) return;
     const p = (t - sleigh.start) / sleigh.dur;
     const w = sleighFramesW, h = (w * SLEIGH_H) / SLEIGH_W, k = w / SLEIGH_W;
+    if (p > 1 && !sleigh.left) {
+      // Santa has left the screen: stop his sound, and come back in 15 s
+      sleigh.left = true;
+      if (laugh) laugh.stop();
+      nextSleigh = t + SLEIGH_GAP;
+    }
     if (p > 1 && !trail.length) { sleigh = null; return; }
 
     const travel = W + w * 1.6;
@@ -470,14 +481,15 @@ function startChristmas(canvas, style) {
   /* ---------- gifts dropped from the sleigh ---------- */
 
   const gifts = [];
-  let nextGift = 0;
+  let nextGift = 0, nextFloatGift = 0;
   const GIFT_COLORS = [
     ['#d7262f', '#ffc629'], ['#f2b632', '#c8202c'], ['#2f6fd6', '#ffffff'],
     ['#1f8a52', '#ffc629'], ['#f4f6fa', '#d7262f'], ['#7c3aed', '#ffd24a'],
   ];
 
-  function giftSprite(i) {
-    return sprite(`gift-${i}`, 24, (g) => {
+  function giftSprite(i, tilt = 0) {
+    return sprite(`gift-${i}-${tilt}`, 24, (g) => {
+      if (tilt) { g.rotate(tilt); g.scale(0.86, 0.86); }
       const [box, rib] = GIFT_COLORS[i];
       const shade = (hex, k) => {
         const n = parseInt(hex.slice(1), 16);
@@ -522,22 +534,54 @@ function startChristmas(canvas, style) {
       size: (small ? 28 : 44) + Math.random() * (small ? 8 : 12),
       kind: Math.floor(Math.random() * GIFT_COLORS.length),
       age: 0,
+      maxVy: 230, maxAge: 4.5, sway: 0, sparkle: true,
     });
+  }
+
+  // A gift drifting down from the top of the screen on its own, swaying a
+  // little as it falls, like a big snowflake.
+  function floatGift() {
+    const small = W < 700;
+    gifts.push({
+      x: W * (0.06 + Math.random() * 0.88),
+      y: -40,
+      vx: 0,
+      vy: 30,
+      rot: (Math.random() - 0.5) * 0.8,
+      spin: (Math.random() - 0.5) * 1.2,
+      size: (small ? 24 : 32) + Math.random() * (small ? 8 : 10),
+      kind: Math.floor(Math.random() * GIFT_COLORS.length),
+      age: 0,
+      maxVy: (small ? 70 : 80) + Math.random() * 40,
+      maxAge: 30,
+      sway: 18 + Math.random() * 22,
+      swayPhase: Math.random() * 6.28,
+      sparkle: false,
+      // on phones the tilt is baked into the sprite and the gift doesn't spin
+      tilt: lite ? [-0.3, 0, 0.3][Math.floor(Math.random() * 3)] : 0,
+    });
+  }
+
+  function spawnFloatingGifts(t) {
+    if (t < nextFloatGift || sleigh) return; // Santa brings his own while flying
+    const floating = gifts.reduce((n, b) => n + (b.sparkle ? 0 : 1), 0);
+    if (floating < (lite ? 4 : 7)) floatGift();
+    nextFloatGift = t + (lite ? 3.5 : 2.2) + Math.random() * (lite ? 2 : 1.5);
   }
 
   function drawGifts(dt) {
     for (let i = gifts.length - 1; i >= 0; i--) {
       const b = gifts[i];
       b.age += dt;
-      b.vy = Math.min(b.vy + 260 * dt, 230); // gravity, with air drag capping the fall
+      b.vy = Math.min(b.vy + 260 * dt, b.maxVy); // gravity, with air drag capping the fall
       b.vx *= 0.99;
-      b.x += b.vx * dt;
+      b.x += b.vx * dt + (b.sway ? Math.cos(b.age * 1.3 + b.swayPhase) * b.sway * dt : 0);
       b.y += b.vy * dt;
       b.rot += b.spin * dt;
-      const fade = Math.min(1, Math.max(0, (H * 0.95 - b.y) / (H * 0.2)), Math.max(0, (4.5 - b.age) / 1));
+      const fade = Math.min(1, Math.max(0, (H * 0.95 - b.y) / (H * 0.2)), Math.max(0, (b.maxAge - b.age) / 1));
       if (fade <= 0 || b.y > H + 40) { gifts.splice(i, 1); continue; }
       // a few sparkles follow each gift
-      if (trail.length < dustMax && Math.random() < (lite ? 3 : 10) * dt) {
+      if (b.sparkle && trail.length < dustMax && Math.random() < (lite ? 3 : 10) * dt) {
         trail.push({
           x: b.x + (Math.random() - 0.5) * b.size * 0.6, y: b.y - b.size * 0.3,
           vx: (Math.random() - 0.5) * 20, vy: -10 - Math.random() * 20,
@@ -545,12 +589,17 @@ function startChristmas(canvas, style) {
           tw: 6, ph: Math.random() * 6.28,
         });
       }
-      const cos = Math.cos(b.rot) * dpr, sin = Math.sin(b.rot) * dpr;
-      ctx.setTransform(cos, sin, -sin, cos, b.x * dpr, b.y * dpr);
       ctx.globalAlpha = fade;
-      ctx.drawImage(giftSprite(b.kind), -b.size / 2, -b.size / 2, b.size, b.size);
+      if (b.tilt !== undefined && lite && !b.sparkle) {
+        // unrotated draw of a pre-tilted sprite: the cheapest path
+        ctx.drawImage(giftSprite(b.kind, b.tilt), b.x - b.size / 2, b.y - b.size / 2, b.size, b.size);
+      } else {
+        const cos = Math.cos(b.rot) * dpr, sin = Math.sin(b.rot) * dpr;
+        ctx.setTransform(cos, sin, -sin, cos, b.x * dpr, b.y * dpr);
+        ctx.drawImage(giftSprite(b.kind), -b.size / 2, -b.size / 2, b.size, b.size);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
   }
 
@@ -570,9 +619,10 @@ function startChristmas(canvas, style) {
     if (style === 'sleigh' && !reduced) {
       if (!sleigh && t > nextSleigh) {
         launchSleigh(t);
-        nextSleigh = t + 45; // every 45 s
+        nextSleigh = Infinity; // set when this one leaves the screen
       }
       drawSleigh(t, dt);
+      spawnFloatingGifts(t);
       drawGifts(dt);
     }
   }

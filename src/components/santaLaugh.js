@@ -1,5 +1,7 @@
 /*
-  Santa's laugh, played once each time the sleigh flies past.
+  Santa's sound, played each time the sleigh flies past: the laugh and the
+  sleigh bells from the recording, started when Santa comes on screen and
+  faded out when he leaves.
 
   Browsers only let a page play sound after the visitor has interacted with
   it (a click, tap or key press). The first interaction loads the clip and
@@ -8,6 +10,7 @@
 */
 
 const SRC = '/assets/santa-ho-ho-ho.mp3';
+const VOLUME = 0.7;
 const UNLOCK_EVENTS = ['pointerdown', 'keydown', 'touchend'];
 
 export function createSantaLaugh() {
@@ -19,7 +22,7 @@ export function createSantaLaugh() {
     try {
       audio = new Audio(SRC);
       audio.preload = 'auto';
-      audio.volume = 0.7;
+      audio.volume = VOLUME;
       audio.muted = true;
       const p = audio.play();
       const done = () => {
@@ -34,16 +37,37 @@ export function createSantaLaugh() {
   }
   UNLOCK_EVENTS.forEach((ev) => window.addEventListener(ev, unlock, { passive: true }));
 
+  let fadeTimer = 0;
+
   return {
     play() {
       if (!ready || !audio || document.hidden) return;
       try {
+        clearInterval(fadeTimer);
+        audio.volume = VOLUME;
         audio.currentTime = 0;
         const p = audio.play();
         if (p && p.catch) p.catch(() => {});
       } catch (e) { /* ignore */ }
     },
+    // Fade out over about half a second, then stop. (iOS ignores volume, so
+    // there it simply stops.)
+    stop() {
+      if (!audio || audio.paused) return;
+      clearInterval(fadeTimer);
+      let v = audio.volume;
+      fadeTimer = setInterval(() => {
+        v -= VOLUME / 10;
+        if (v <= 0 || !audio) {
+          clearInterval(fadeTimer);
+          if (audio) { audio.pause(); audio.volume = VOLUME; }
+          return;
+        }
+        audio.volume = v;
+      }, 50);
+    },
     dispose() {
+      clearInterval(fadeTimer);
       UNLOCK_EVENTS.forEach((ev) => window.removeEventListener(ev, unlock));
       if (audio) audio.pause();
       audio = null;
