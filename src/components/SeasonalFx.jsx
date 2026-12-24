@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useSeason } from '../SeasonContext.jsx';
+import { SLEIGH_FRAMES, SLEIGH_W, SLEIGH_H } from './sleighArt.js';
 
 /*
   Seasonal overlay: one fixed, click-through canvas drawn on top of the whole
@@ -9,7 +10,9 @@ import { useSeason } from '../SeasonContext.jsx';
     snow     soft snowfall with a few crystal flakes
     sparkle  gold and white glitter drifting down, twinkling
     lights   a string of twinkling lights under the header, plus light snow
-    sleigh   light snow, and a sleigh with a gold trail crosses now and then
+    sleigh   light snow, and an illustrated Santa sleigh with a trail of gold
+             dust crosses every 45 seconds, dropping gifts that tumble down
+             (artwork in sleighArt.js)
 */
 
 const CHRISTMAS_STYLES = ['snow', 'sparkle', 'lights', 'sleigh'];
@@ -81,6 +84,7 @@ function startChristmas(canvas, style) {
     measureHeader();
     buildFlakes();
     if (style === 'lights') buildLights();
+    if (style === 'sleigh') prepareSleighFrames();
   }
 
   /* ---------- flakes ---------- */
@@ -302,117 +306,206 @@ function startChristmas(canvas, style) {
 
   /* ---------- sleigh ---------- */
 
+  // The illustration (sleighArt.js) is rasterised once per size, so each
+  // frame only draws a bitmap.
+  let sleighFrames = null, sleighFramesW = 0;
+
+  function sleighWidth() {
+    return W < 700 ? 230 : 380;
+  }
+
+  function prepareSleighFrames() {
+    const w = sleighWidth();
+    if (sleighFramesW === w) return;
+    sleighFramesW = w;
+    const h = (w * SLEIGH_H) / SLEIGH_W;
+    const out = [];
+    SLEIGH_FRAMES.forEach((svg, i) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = Math.ceil(w * dpr);
+        c.height = Math.ceil(h * dpr);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        out[i] = c;
+        if (out.filter(Boolean).length === SLEIGH_FRAMES.length && sleighFramesW === w) sleighFrames = out;
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  }
+
   function launchSleigh(t) {
-    const scale = W < 700 ? 0.6 : 1;
     sleigh = {
       start: t,
-      dur: W < 700 ? 9 : 13,
-      scale,
-      y0: headerBottom + 120 + Math.random() * Math.max(40, H * 0.15),
+      dur: W < 700 ? 9 : 14,
+      y0: headerBottom + 130 + Math.random() * Math.max(40, H * 0.15),
     };
   }
 
-  function drawReindeer(c, x, y, legPhase) {
-    c.save();
-    c.translate(x, y);
-    c.beginPath(); c.ellipse(0, 0, 17, 7, -0.08, 0, Math.PI * 2); c.fill(); // body
-    c.beginPath(); c.moveTo(12, -3); c.lineTo(20, -14); c.lineTo(25, -12); c.lineTo(16, 1); c.fill(); // neck
-    c.beginPath(); c.ellipse(26, -15, 6, 3.6, 0.25, 0, Math.PI * 2); c.fill(); // head
-    c.lineWidth = 1.6;
-    c.beginPath(); // antlers
-    c.moveTo(23, -18); c.lineTo(20, -27); c.moveTo(21, -23); c.lineTo(16, -25);
-    c.moveTo(25, -18); c.lineTo(27, -28); c.moveTo(26, -24); c.lineTo(31, -27);
-    c.stroke();
-    c.lineWidth = 2.4;
-    c.beginPath(); // legs, galloping
-    const a = Math.sin(legPhase) * 6, b = Math.cos(legPhase) * 6;
-    c.moveTo(10, 4); c.lineTo(16 + a, 15);
-    c.moveTo(6, 4); c.lineTo(11 - a, 15);
-    c.moveTo(-10, 4); c.lineTo(-15 + b, 15);
-    c.moveTo(-6, 4); c.lineTo(-10 - b, 15);
-    c.stroke();
-    c.beginPath(); c.moveTo(-16, -2); c.lineTo(-21, -6); c.lineTo(-17, 1); c.fill(); // tail
-    c.restore();
-  }
-
-  function drawSleighShape(c) {
-    // sleigh body
-    c.beginPath();
-    c.moveTo(-34, -6);
-    c.lineTo(-30, -26);
-    c.quadraticCurveTo(-28, -32, -22, -30);
-    c.lineTo(8, -16);
-    c.quadraticCurveTo(14, -14, 14, -8);
-    c.lineTo(14, 2);
-    c.lineTo(-30, 2);
-    c.closePath();
-    c.fill();
-    // runner
-    c.lineWidth = 2.6;
-    c.beginPath();
-    c.moveTo(-40, 10);
-    c.lineTo(18, 10);
-    c.quadraticCurveTo(28, 10, 28, 0);
-    c.moveTo(-26, 2); c.lineTo(-26, 10);
-    c.moveTo(4, 2); c.lineTo(4, 10);
-    c.stroke();
-    // rider and gift sack
-    c.beginPath(); c.arc(-14, -34, 8, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.ellipse(-12, -20, 10, 11, 0, 0, Math.PI * 2); c.fill();
-    c.beginPath(); c.moveTo(-20, -40); c.lineTo(-6, -40); c.lineTo(-18, -54); c.fill(); // hat
-    c.beginPath(); c.arc(-31, -34, 9, 0, Math.PI * 2); c.fill(); // sack
+  function warmGlowSprite() {
+    return sprite('warm-glow', 60, (g) => {
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, 60);
+      gr.addColorStop(0, 'rgba(255,214,110,0.38)');
+      gr.addColorStop(0.35, 'rgba(255,198,41,0.14)');
+      gr.addColorStop(0.7, 'rgba(255,198,41,0.04)');
+      gr.addColorStop(1, 'rgba(255,198,41,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(0, 0, 60, 0, Math.PI * 2); g.fill();
+    });
   }
 
   function drawSleigh(t, dt) {
-    if (!sleigh) return;
+    if (!sleigh || !sleighFrames) return;
     const p = (t - sleigh.start) / sleigh.dur;
-    if (p > 1.15) { sleigh = null; return; }
-    const s = sleigh.scale;
-    const x = -260 * s + p * (W + 520 * s);
-    const y = sleigh.y0 - Math.sin(p * Math.PI) * 50 + Math.sin(t * 3) * 4;
-    const tiltBack = -0.06;
+    const w = sleighFramesW, h = (w * SLEIGH_H) / SLEIGH_W, k = w / SLEIGH_W;
+    if (p > 1 && !trail.length) { sleigh = null; return; }
 
-    // trail of gold sparkles behind the sleigh
-    if (p <= 1 && !reduced) {
-      for (let i = 0; i < 3; i++) {
+    const travel = W + w * 1.6;
+    const x = -w * 1.1 + p * travel; // left edge of the artwork
+    const arc = 55;
+    const y = sleigh.y0 - Math.sin(p * Math.PI) * arc + Math.sin(t * 2.4) * 5;
+    // lean with the arc: nose up on the way up, down on the way down
+    const slope = (-arc * Math.PI * Math.cos(p * Math.PI)) / travel;
+    const angle = Math.max(-0.12, Math.min(0.12, Math.atan(slope))) - 0.03;
+
+    // magic dust from the back of the sleigh
+    if (p <= 1) {
+      const ex = x + 24 * k, ey = y + 160 * k;
+      for (let i = 0; i < 4; i++) {
+        const big = Math.random() < 0.3;
         trail.push({
-          x: x - 50 * s + (Math.random() - 0.5) * 10,
-          y: y + 6 * s + (Math.random() - 0.5) * 10,
-          vx: -20 - Math.random() * 30, vy: 10 + Math.random() * 25,
-          life: 1, r: 1.5 + Math.random() * 3,
+          x: ex + (Math.random() - 0.5) * 14 * k,
+          y: ey + (Math.random() - 0.5) * 22 * k,
+          vx: -30 - Math.random() * 50, vy: 6 + Math.random() * 26,
+          life: 1, decay: 0.55 + Math.random() * 0.4,
+          r: (big ? 3.2 : 1.4) + Math.random() * (big ? 2.4 : 1.6),
+          gold: Math.random() < 0.75, star: big,
+          tw: 4 + Math.random() * 6, ph: Math.random() * 6.28,
         });
       }
     }
     for (let i = trail.length - 1; i >= 0; i--) {
       const d = trail[i];
-      d.life -= dt * 0.7;
+      d.life -= dt * d.decay;
       if (d.life <= 0) { trail.splice(i, 1); continue; }
       d.x += d.vx * dt; d.y += d.vy * dt;
-      const g = glitterSprite(true, d.r > 3.2);
-      const size = d.r * 5 * d.life;
-      ctx.globalAlpha = d.life;
+      d.vx *= 0.985;
+      const twinkle = 0.6 + 0.4 * Math.sin(t * d.tw + d.ph);
+      const g = glitterSprite(d.gold, d.star);
+      const size = d.r * 5 * (0.4 + 0.6 * d.life) * (d.star ? twinkle : 1);
+      ctx.globalAlpha = Math.min(1, d.life * 1.3) * (d.star ? twinkle : 0.9);
       ctx.drawImage(g, d.x - size / 2, d.y - size / 2, size, size);
     }
     ctx.globalAlpha = 1;
+    if (p > 1) return;
 
+    // gifts tumble out of the sack every second or so
+    if (p > 0.08 && p < 0.92 && t > nextGift) {
+      dropGift(x + 40 * k, y + 70 * k, travel / sleigh.dur);
+      nextGift = t + 0.5 + Math.random() * 0.6;
+    }
+
+    // soft warm light around Santa and the sleigh
+    const glow = warmGlowSprite();
+    const gs = 260 * k * 1.6;
+    ctx.globalAlpha = dark ? 0.7 : 0.45;
+    ctx.drawImage(glow, x + 130 * k - gs / 2, y + 120 * k - gs / 2, gs, gs);
+    ctx.globalAlpha = 1;
+
+    const img = sleighFrames[Math.floor(t * 7) % sleighFrames.length];
     ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(tiltBack);
-    ctx.scale(s, s);
-    const ink = dark ? '#e9ecf7' : '#0a1748';
-    ctx.fillStyle = ink;
-    ctx.strokeStyle = ink;
-    // reins
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(10, -16); ctx.lineTo(150, -2); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(80, 0); ctx.moveTo(110, 0); ctx.lineTo(140, 0); ctx.stroke();
-    drawSleighShape(ctx);
-    drawReindeer(ctx, 75, -2, t * 10);
-    drawReindeer(ctx, 140, -6, t * 10 + 1.3);
-    // gold nose on the lead reindeer
-    ctx.fillStyle = '#ffc629';
-    ctx.beginPath(); ctx.arc(172, -20, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.translate(x + w / 2, y + h / 2);
+    ctx.rotate(angle);
+    ctx.drawImage(img, -w / 2, -h / 2, w, h);
     ctx.restore();
+  }
+
+  /* ---------- gifts dropped from the sleigh ---------- */
+
+  const gifts = [];
+  let nextGift = 0;
+  const GIFT_COLORS = [
+    ['#d7262f', '#ffc629'], ['#f2b632', '#c8202c'], ['#2f6fd6', '#ffffff'],
+    ['#1f8a52', '#ffc629'], ['#f4f6fa', '#d7262f'], ['#7c3aed', '#ffd24a'],
+  ];
+
+  function giftSprite(i) {
+    return sprite(`gift-${i}`, 24, (g) => {
+      const [box, rib] = GIFT_COLORS[i];
+      const shade = (hex, k) => {
+        const n = parseInt(hex.slice(1), 16);
+        const f = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
+        return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+      };
+      // box
+      let gr = g.createLinearGradient(-14, -6, 14, 16);
+      gr.addColorStop(0, shade(box, 1.12));
+      gr.addColorStop(1, shade(box, 0.72));
+      g.fillStyle = gr;
+      roundRect(g, -13, -4, 26, 20, 2.5); g.fill();
+      // lid
+      gr = g.createLinearGradient(0, -10, 0, -2);
+      gr.addColorStop(0, shade(box, 1.2));
+      gr.addColorStop(1, shade(box, 0.85));
+      g.fillStyle = gr;
+      roundRect(g, -15, -10, 30, 7, 2); g.fill();
+      // ribbons
+      g.fillStyle = rib;
+      g.fillRect(-2.5, -10, 5, 26);
+      g.fillRect(-13, 3, 26, 4);
+      g.fillStyle = 'rgba(255,255,255,0.35)';
+      g.fillRect(-2.5, -10, 1.6, 26);
+      // bow
+      g.fillStyle = rib;
+      g.beginPath(); g.ellipse(-6, -13, 6, 3.6, -0.5, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(6, -13, 6, 3.6, 0.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = shade(rib === '#ffffff' ? '#d8dde8' : rib, 0.8);
+      g.beginPath(); g.arc(0, -11, 3, 0, Math.PI * 2); g.fill();
+    });
+  }
+
+  function dropGift(x, y, vx) {
+    const small = W < 700;
+    gifts.push({
+      x, y,
+      vx: vx * 0.35 + (Math.random() - 0.5) * 40,
+      vy: -60 - Math.random() * 50, // tossed up a little first
+      rot: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 5,
+      size: (small ? 28 : 44) + Math.random() * (small ? 8 : 12),
+      kind: Math.floor(Math.random() * GIFT_COLORS.length),
+      age: 0,
+    });
+  }
+
+  function drawGifts(dt) {
+    for (let i = gifts.length - 1; i >= 0; i--) {
+      const b = gifts[i];
+      b.age += dt;
+      b.vy = Math.min(b.vy + 260 * dt, 230); // gravity, with air drag capping the fall
+      b.vx *= 0.99;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot += b.spin * dt;
+      const fade = Math.min(1, Math.max(0, (H * 0.95 - b.y) / (H * 0.2)), Math.max(0, (4.5 - b.age) / 1));
+      if (fade <= 0 || b.y > H + 40) { gifts.splice(i, 1); continue; }
+      // a few sparkles follow each gift
+      if (Math.random() < 0.35) {
+        trail.push({
+          x: b.x + (Math.random() - 0.5) * b.size * 0.6, y: b.y - b.size * 0.3,
+          vx: (Math.random() - 0.5) * 20, vy: -10 - Math.random() * 20,
+          life: 0.8, decay: 1.2, r: 1.2 + Math.random() * 2, gold: true, star: Math.random() < 0.3,
+          tw: 6, ph: Math.random() * 6.28,
+        });
+      }
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot);
+      const img = giftSprite(b.kind);
+      ctx.drawImage(img, -b.size / 2, -b.size / 2, b.size, b.size);
+      ctx.restore();
+    }
   }
 
   /* ---------- loop ---------- */
@@ -431,6 +524,7 @@ function startChristmas(canvas, style) {
         nextSleigh = t + 45; // every 45 s
       }
       drawSleigh(t, dt);
+      drawGifts(dt);
     }
     rafId = requestAnimationFrame(frame);
   }
@@ -464,6 +558,16 @@ function startChristmas(canvas, style) {
     window.removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', onVisibility);
   };
+}
+
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
 }
 
 function hexA(hex, a) {
