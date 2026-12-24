@@ -13,7 +13,8 @@ import { createSantaLaugh } from './santaLaugh.js';
     lights   a string of twinkling lights under the header, plus light snow
     sleigh   light snow, and an illustrated Santa sleigh with a trail of gold
              dust crosses the screen, waving and dropping gifts that tumble
-             down; it comes back 15 seconds after it leaves. Once the visitor
+             down and towing a "Merry Christmas!" banner; it comes back 15
+             seconds after it leaves. Once the visitor
              has clicked or tapped, Santa's laugh and sleigh bells play while
              he is on screen.
              Between passes a few gifts drift down from the top on their own
@@ -82,7 +83,19 @@ function startChristmas(canvas, style) {
   const sprites = {};
   let lights = [];
   let sleigh = null, nextSleigh = 0;
-  const laugh = style === 'sleigh' && !reduced ? createSantaLaugh() : null;
+  // Browsers keep a page silent until the visitor's first click or tap, so
+  // the first pass is usually silent. Once they tap: if Santa is on screen
+  // his sound starts right away; if not, he flies in straight away instead
+  // of waiting out the gap.
+  const laugh = style === 'sleigh' && !reduced ? createSantaLaugh({
+    onReady() {
+      if (sleigh && !sleigh.left) {
+        if (sleigh.laughed) laugh.play(); // already on screen, was silent
+      } else {
+        nextSleigh = Math.min(nextSleigh, performance.now() / 1000 + 0.3);
+      }
+    },
+  }) : null;
   const trail = [];
 
   function isDark() {
@@ -105,7 +118,7 @@ function startChristmas(canvas, style) {
     measureHeader();
     buildFlakes();
     if (style === 'lights') buildLights();
-    if (style === 'sleigh') prepareSleighFrames();
+    if (style === 'sleigh') { prepareSleighFrames(); prepareBanner(); }
   }
 
   /* ---------- flakes ---------- */
@@ -372,6 +385,117 @@ function startChristmas(canvas, style) {
     };
   }
 
+  /* ---------- "Merry Christmas!" banner towed behind the sleigh ---------- */
+
+  let banner = null, bannerW = 0;
+
+  // Drawn once per size into a sprite: a red cloth banner with a gold border,
+  // gold lettering and a swallowtail at the free end.
+  function prepareBanner() {
+    const w = W < 700 ? 190 : 290;
+    if (bannerW === w) return;
+    bannerW = w;
+    banner = null;
+    const h = Math.round(w * 0.2);
+    const build = () => {
+      if (bannerW !== w) return;
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(w * dpr);
+      c.height = Math.ceil(h * dpr);
+      const g = c.getContext('2d');
+      g.scale(dpr, dpr);
+      const notch = h * 0.45;
+      // cloth with a swallowtail on the left (free) end
+      const cloth = new Path2D();
+      cloth.moveTo(0, 0);
+      cloth.lineTo(w, 0);
+      cloth.lineTo(w, h);
+      cloth.lineTo(0, h);
+      cloth.lineTo(notch, h / 2);
+      cloth.closePath();
+      let gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, '#e23a44');
+      gr.addColorStop(0.5, '#c41d29');
+      gr.addColorStop(1, '#8a121c');
+      g.fillStyle = gr;
+      g.fill(cloth);
+      // soft folds in the cloth, painted in so the lettering never bends
+      const folds = g.createLinearGradient(0, 0, w, 0);
+      for (let f = 0; f <= 6; f++) {
+        folds.addColorStop(f / 6, f % 2 ? 'rgba(0,0,0,0.14)' : 'rgba(255,255,255,0.10)');
+      }
+      g.fillStyle = folds;
+      g.fill(cloth);
+      // gold border inset
+      g.save();
+      g.clip(cloth);
+      g.strokeStyle = '#ffc629';
+      g.lineWidth = Math.max(1.5, h * 0.06);
+      g.beginPath();
+      const i = h * 0.12;
+      g.moveTo(i * 0.6, i); g.lineTo(w - i, i); g.lineTo(w - i, h - i); g.lineTo(i * 0.6, h - i);
+      g.stroke();
+      g.restore();
+      // lettering
+      const fs = Math.round(h * 0.5);
+      g.font = `800 ${fs}px Poppins, 'Segoe UI', Arial, sans-serif`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      gr = g.createLinearGradient(0, h * 0.25, 0, h * 0.75);
+      gr.addColorStop(0, '#fff1b8');
+      gr.addColorStop(0.5, '#ffc629');
+      gr.addColorStop(1, '#e6ab00');
+      g.shadowColor = 'rgba(60,0,0,0.55)';
+      g.shadowOffsetY = 1.5;
+      g.shadowBlur = 2;
+      g.fillStyle = gr;
+      const cx = notch / 2 + w / 2;
+      const maxText = w - notch - h * 1.3; // room for a star at each end
+      const tw = Math.min(g.measureText('Merry Christmas!').width, maxText);
+      g.fillText('Merry Christmas!', cx, h * 0.53, maxText);
+      // little gold stars just outside each end of the text
+      g.shadowColor = 'transparent';
+      g.fillStyle = '#ffe08a';
+      [cx - tw / 2 - h * 0.3, cx + tw / 2 + h * 0.3].forEach((sx) => {
+        g.beginPath();
+        const r = h * 0.11;
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4, rad = k % 2 ? r * 0.38 : r;
+          g.lineTo(sx + Math.cos(a) * rad, h / 2 + Math.sin(a) * rad);
+        }
+        g.fill();
+      });
+      banner = c;
+    };
+    // wait for the site's Poppins font so the lettering matches
+    if (document.fonts && document.fonts.load) {
+      document.fonts.load(`800 ${Math.round(h * 0.5)}px Poppins`).then(build, build);
+    } else build();
+  }
+
+  // The banner swings gently on its rope as one piece (rotating about the
+  // end tied to the sleigh) and bobs a little, so the words stay readable.
+  function drawBanner(t, ax, ay) {
+    if (!banner) return;
+    const w = bannerW, h = banner.height / dpr;
+    const rope = w * 0.22;
+    const swing = Math.sin(t * 2.2) * 0.04;
+    const right = ax - rope, cy = ay + Math.sin(t * 3.1) * h * 0.08;
+    const sn = Math.sin(swing), cs = Math.cos(swing);
+    // rope from the sleigh to the banner's top and bottom corners
+    ctx.strokeStyle = dark ? 'rgba(230,200,140,0.85)' : 'rgba(120,80,30,0.85)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(right + (h / 2) * sn, cy - (h / 2) * cs);
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(right - (h / 2) * sn, cy + (h / 2) * cs);
+    ctx.stroke();
+    ctx.setTransform(cs * dpr, sn * dpr, -sn * dpr, cs * dpr, right * dpr, cy * dpr);
+    ctx.drawImage(banner, -w, -h / 2, w, h);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
   function warmGlowSprite() {
     return sprite('warm-glow', 60, (g) => {
       const gr = g.createRadialGradient(0, 0, 0, 0, 0, 60);
@@ -458,6 +582,9 @@ function startChristmas(canvas, style) {
       sleigh.laughed = true;
       laugh.play();
     }
+
+    // the banner hangs off the back of the sleigh, behind it
+    drawBanner(t, x + 16 * k, y + 120 * k);
 
     const img = sleighFrames[Math.floor(t * 7) % sleighFrames.length];
     ctx.save();
