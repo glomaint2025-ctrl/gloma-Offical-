@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="shared.css">
+<style>
+.post {
+  background: radial-gradient(circle at 30% 50%, #fffdf7, var(--cream) 60%, #f1eadb 100%);
+  color: var(--navy);
+}
+.frame { position: absolute; inset: 36px; border: 2px solid rgba(201,150,43,0.55); border-radius: 6px; }
+.frame::after { content: ''; position: absolute; inset: 10px; border: 1px solid rgba(10,23,72,0.12); border-radius: 3px; }
+
+/* geometric tree, faceted like the G mark */
+.tree { position: absolute; left: 610px; top: 150px; width: 380px; height: 720px; }
+.tree svg { width: 100%; height: 100%; overflow: visible; }
+
+.copy { position: absolute; left: 100px; top: 210px; width: 520px; }
+.kicker { font-size: 22px; font-weight: 600; letter-spacing: 6px; text-transform: uppercase; color: var(--gold-logo); }
+.title { margin-top: 22px; font-family: 'Playfair Display'; font-weight: 700; font-size: 104px; line-height: 1.0; color: var(--navy); }
+.title em { font-style: italic; font-weight: 600; color: var(--gold-logo); }
+.rule { width: 90px; height: 4px; background: var(--gold); margin: 40px 0 34px; border-radius: 2px; }
+.sub { font-size: 26px; line-height: 1.6; color: #4a5272; font-weight: 400; }
+.sub b { color: var(--navy); font-weight: 600; }
+
+.brand { left: 100px; bottom: 100px; }
+.brand img { height: 104px; }
+.url { position: absolute; right: 100px; bottom: 112px; font-size: 22px; font-weight: 500; letter-spacing: 1.5px; color: var(--navy); }
+</style></head>
+<body>
+<div class="post">
+  <div class="snow" id="snow"></div>
+  <div class="frame"></div>
+
+  <div class="copy">
+    <div class="kicker">Gloma International</div>
+    <h1 class="title">Season's<br><em>Greetings</em></h1>
+    <div class="rule"></div>
+    <p class="sub">Wishing you a <b>Merry Christmas</b> and a bright, successful <b>2027</b>. Thank you for growing with us.</p>
+  </div>
+
+  <div class="tree">
+    <svg viewBox="0 0 380 720">
+      <defs>
+        <linearGradient id="gA" x1="0" x2="1"><stop offset="0" stop-color="#e8b84a"/><stop offset="1" stop-color="#b9861f"/></linearGradient>
+        <linearGradient id="gB" x1="0" x2="1"><stop offset="0" stop-color="#ffd977"/><stop offset="1" stop-color="#d9a335"/></linearGradient>
+        <linearGradient id="nA" x1="0" x2="1"><stop offset="0" stop-color="#1c2f78"/><stop offset="1" stop-color="#0a1748"/></linearGradient>
+        <linearGradient id="nB" x1="0" x2="1"><stop offset="0" stop-color="#2d4396"/><stop offset="1" stop-color="#14256a"/></linearGradient>
+        <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#0a1748" flood-opacity="0.22"/></filter>
+      </defs>
+      <g filter="url(#sh)">
+        <!-- tier 4 (bottom) -->
+        <polygon points="190,330 370,590 190,590" fill="url(#gA)"/>
+        <polygon points="190,330 10,590 190,590" fill="url(#nA)"/>
+        <!-- tier 3 -->
+        <polygon points="190,215 325,440 190,440" fill="url(#nB)"/>
+        <polygon points="190,215 55,440 190,440" fill="url(#gB)"/>
+        <!-- tier 2 -->
+        <polygon points="190,120 280,300 190,300" fill="url(#gA)"/>
+        <polygon points="190,120 100,300 190,300" fill="url(#nA)"/>
+        <!-- tier 1 -->
+        <polygon points="190,40 240,165 190,165" fill="url(#nB)"/>
+        <polygon points="190,40 140,165 190,165" fill="url(#gB)"/>
+        <!-- trunk -->
+        <rect x="165" y="590" width="50" height="70" fill="#0a1748"/>
+        <rect x="190" y="590" width="25" height="70" fill="#1c2f78"/>
+      </g>
+      <!-- star -->
+      <g transform="translate(190,22)">
+        <circle r="46" fill="#ffc629" opacity="0.18"/>
+        <polygon points="0,-34 9,-11 33,-11 14,4 21,28 0,14 -21,28 -14,4 -33,-11 -9,-11" fill="#ffc629" stroke="#e6ab00" stroke-width="2"/>
+      </g>
+      <!-- ornaments -->
+      <circle cx="120" cy="530" r="11" fill="#ffc629"/>
+      <circle cx="285" cy="520" r="10" fill="#fff"/>
+      <circle cx="240" cy="395" r="10" fill="#ffc629"/>
+      <circle cx="140" cy="390" r="9" fill="#fff"/>
+      <circle cx="225" cy="260" r="8" fill="#fff"/>
+      <circle cx="150" cy="268" r="8" fill="#ffc629"/>
+      <circle cx="205" cy="140" r="6" fill="#ffc629"/>
+      <!-- ground -->
+      <ellipse cx="190" cy="668" rx="170" ry="14" fill="#0a1748" opacity="0.10"/>
+    </svg>
+  </div>
+
+  <div class="brand"><img src="logo-light-bg.png" alt="Gloma International"></div>
+  <div class="url">glomaint.com</div>
+</div>
+<script src="snow.js"></script>
+<script>snow(document.getElementById('snow'), 90, 21, { color: '#c9962b', min: 2, max: 7, op: 0.5 });</script>
+</body></html>
