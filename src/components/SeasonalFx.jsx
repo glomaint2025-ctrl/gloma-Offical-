@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useSeason } from '../SeasonContext.jsx';
 import { SLEIGH_FRAMES, SLEIGH_W, SLEIGH_H, SLEIGH_ARM, ARM_BOX, ARM_PIVOT } from './sleighArt.js';
-import { createChristmasSound } from './christmasSound.js';
+import { createSantaLaugh } from './santaLaugh.js';
 
 /*
   Seasonal overlay: one fixed, click-through canvas drawn on top of the whole
@@ -13,9 +13,12 @@ import { createChristmasSound } from './christmasSound.js';
     lights   a string of twinkling lights under the header, plus light snow
     sleigh   light snow, and an illustrated Santa sleigh with a trail of gold
              dust crosses every 45 seconds, waving and dropping gifts that
-             tumble down, with sleigh bells and a "Ho ho ho!" once the
-             visitor has interacted with the page (artwork in sleighArt.js,
-             sound in christmasSound.js)
+             tumble down, and laughing once the visitor has clicked or tapped
+             (artwork in sleighArt.js, laugh in santaLaugh.js)
+
+  Phones and low-power devices get a lighter version: a lower-resolution
+  canvas, 30 frames a second, and far fewer sparkles, so scrolling stays
+  smooth.
 */
 
 const CHRISTMAS_STYLES = ['snow', 'sparkle', 'lights', 'sleigh'];
@@ -55,8 +58,18 @@ export default function SeasonalFx() {
 function startChristmas(canvas, style) {
   const ctx = canvas.getContext('2d');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // Cap the pixel ratio: a full-screen canvas at 3x is what crashes low-memory phones.
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  // Phones, touch devices and low-core machines get the light version.
+  const lite = window.innerWidth < 700
+    || window.matchMedia('(pointer: coarse)').matches
+    || (navigator.hardwareConcurrency || 8) <= 4;
+  // Cap the pixel ratio: a full-screen canvas at 3x is what crashes low-memory
+  // phones, and every extra pixel is cleared and blended each frame.
+  const dpr = Math.min(window.devicePixelRatio || 1, lite ? 1 : 1.5);
+  const frameGap = lite ? 1000 / 30 : 0; // ms between drawn frames
+  // sparkles emitted per second behind the sleigh, and the most alive at once
+  const dustRate = lite ? 24 : 110;
+  const dustMax = lite ? 32 : 220;
+  let dustDue = 0, lastDraw = 0;
   let W = 0, H = 0, headerBottom = 0;
   let dark = isDark();
   let rafId = 0, last = 0, running = true;
@@ -65,7 +78,7 @@ function startChristmas(canvas, style) {
   const sprites = {};
   let lights = [];
   let sleigh = null, nextSleigh = 0;
-  const sound = style === 'sleigh' && !reduced ? createChristmasSound() : null;
+  const laugh = style === 'sleigh' && !reduced ? createSantaLaugh() : null;
   const trail = [];
 
   function isDark() {
@@ -115,7 +128,7 @@ function startChristmas(canvas, style) {
       kind: 'dot',
       tw: 1.5 + Math.random() * 3,
     };
-    if (style === 'snow' && depth > 0.78) f.kind = 'crystal';
+    if (style === 'snow' && depth > 0.78 && !lite) f.kind = 'crystal';
     if (style === 'sparkle') {
       f.kind = Math.random() < 0.35 ? 'star' : 'dot';
       f.gold = Math.random() < 0.6;
@@ -345,13 +358,13 @@ function startChristmas(canvas, style) {
   }
 
   function launchSleigh(t) {
+    measureHeader();
     sleigh = {
+      laughed: false,
       start: t,
       dur: W < 700 ? 9 : 14,
       y0: headerBottom + 130 + Math.random() * Math.max(40, H * 0.15),
-      saidHo: false,
     };
-    if (sound) sound.startPass(sleigh.dur);
   }
 
   function warmGlowSprite() {
@@ -383,7 +396,9 @@ function startChristmas(canvas, style) {
     // magic dust from the back of the sleigh
     if (p <= 1) {
       const ex = x + 24 * k, ey = y + 160 * k;
-      for (let i = 0; i < 4; i++) {
+      dustDue += dustRate * dt;
+      for (; dustDue >= 1; dustDue--) {
+        if (trail.length >= dustMax) continue;
         const big = Math.random() < 0.3;
         trail.push({
           x: ex + (Math.random() - 0.5) * 14 * k,
@@ -417,19 +432,20 @@ function startChristmas(canvas, style) {
       nextGift = t + 0.5 + Math.random() * 0.6;
     }
 
-    // soft warm light around Santa and the sleigh
-    const glow = warmGlowSprite();
-    const gs = 260 * k * 1.6;
-    ctx.globalAlpha = dark ? 0.7 : 0.45;
-    ctx.drawImage(glow, x + 130 * k - gs / 2, y + 120 * k - gs / 2, gs, gs);
-    ctx.globalAlpha = 1;
+    // soft warm light around Santa and the sleigh (skipped on phones: it is
+    // a large blended draw every frame)
+    if (!lite) {
+      const glow = warmGlowSprite();
+      const gs = 260 * k * 1.6;
+      ctx.globalAlpha = dark ? 0.7 : 0.45;
+      ctx.drawImage(glow, x + 130 * k - gs / 2, y + 120 * k - gs / 2, gs, gs);
+      ctx.globalAlpha = 1;
+    }
 
-    if (sound) {
-      sound.setPan(((x + w * 0.3) / W) * 2 - 1);
-      if (!sleigh.saidHo && p > 0.28) {
-        sleigh.saidHo = true;
-        sound.hoHoHo();
-      }
+    // laugh once Santa himself is on screen
+    if (laugh && !sleigh.laughed && x + 160 * k > 0) {
+      sleigh.laughed = true;
+      laugh.play();
     }
 
     const img = sleighFrames[Math.floor(t * 7) % sleighFrames.length];
@@ -521,7 +537,7 @@ function startChristmas(canvas, style) {
       const fade = Math.min(1, Math.max(0, (H * 0.95 - b.y) / (H * 0.2)), Math.max(0, (4.5 - b.age) / 1));
       if (fade <= 0 || b.y > H + 40) { gifts.splice(i, 1); continue; }
       // a few sparkles follow each gift
-      if (Math.random() < 0.35) {
+      if (trail.length < dustMax && Math.random() < (lite ? 3 : 10) * dt) {
         trail.push({
           x: b.x + (Math.random() - 0.5) * b.size * 0.6, y: b.y - b.size * 0.3,
           vx: (Math.random() - 0.5) * 20, vy: -10 - Math.random() * 20,
@@ -529,20 +545,22 @@ function startChristmas(canvas, style) {
           tw: 6, ph: Math.random() * 6.28,
         });
       }
-      ctx.save();
+      const cos = Math.cos(b.rot) * dpr, sin = Math.sin(b.rot) * dpr;
+      ctx.setTransform(cos, sin, -sin, cos, b.x * dpr, b.y * dpr);
       ctx.globalAlpha = fade;
-      ctx.translate(b.x, b.y);
-      ctx.rotate(b.rot);
-      const img = giftSprite(b.kind);
-      ctx.drawImage(img, -b.size / 2, -b.size / 2, b.size, b.size);
-      ctx.restore();
+      ctx.drawImage(giftSprite(b.kind), -b.size / 2, -b.size / 2, b.size, b.size);
     }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalAlpha = 1;
   }
 
   /* ---------- loop ---------- */
 
   function frame(now) {
     if (!running) return;
+    rafId = requestAnimationFrame(frame);
+    if (frameGap && now - lastDraw < frameGap - 2) return;
+    lastDraw = now;
     const t = now / 1000;
     const dt = Math.min(0.05, last ? t - last : 0.016);
     last = t;
@@ -557,7 +575,6 @@ function startChristmas(canvas, style) {
       drawSleigh(t, dt);
       drawGifts(dt);
     }
-    rafId = requestAnimationFrame(frame);
   }
 
   function onVisibility() {
@@ -573,7 +590,8 @@ function startChristmas(canvas, style) {
 
   const themeObserver = new MutationObserver(() => { dark = isDark(); });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  const headerTimer = setInterval(measureHeader, 500);
+  // Only the lights hang from the header, so only they need to follow it.
+  const headerTimer = style === 'lights' ? setInterval(measureHeader, 500) : 0;
 
   resize();
   nextSleigh = performance.now() / 1000 + 4; // first sleigh soon after load
@@ -586,7 +604,7 @@ function startChristmas(canvas, style) {
     cancelAnimationFrame(rafId);
     clearInterval(headerTimer);
     themeObserver.disconnect();
-    if (sound) sound.dispose();
+    if (laugh) laugh.dispose();
     window.removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', onVisibility);
   };
