@@ -11,7 +11,8 @@ import { SLEIGH_FRAMES, SLEIGH_W, SLEIGH_H } from './sleighArt.js';
     sparkle  gold and white glitter drifting down, twinkling
     lights   a string of twinkling lights under the header, plus light snow
     sleigh   light snow, and an illustrated Santa sleigh with a trail of gold
-             dust crosses every 45 seconds (artwork in sleighArt.js)
+             dust crosses every 45 seconds, dropping gifts that tumble down
+             (artwork in sleighArt.js)
 */
 
 const CHRISTMAS_STYLES = ['snow', 'sparkle', 'lights', 'sleigh'];
@@ -398,6 +399,12 @@ function startChristmas(canvas, style) {
     ctx.globalAlpha = 1;
     if (p > 1) return;
 
+    // gifts tumble out of the sack every second or so
+    if (p > 0.08 && p < 0.92 && t > nextGift) {
+      dropGift(x + 40 * k, y + 70 * k, travel / sleigh.dur);
+      nextGift = t + 0.5 + Math.random() * 0.6;
+    }
+
     // soft warm light around Santa and the sleigh
     const glow = warmGlowSprite();
     const gs = 260 * k * 1.6;
@@ -411,6 +418,94 @@ function startChristmas(canvas, style) {
     ctx.rotate(angle);
     ctx.drawImage(img, -w / 2, -h / 2, w, h);
     ctx.restore();
+  }
+
+  /* ---------- gifts dropped from the sleigh ---------- */
+
+  const gifts = [];
+  let nextGift = 0;
+  const GIFT_COLORS = [
+    ['#d7262f', '#ffc629'], ['#f2b632', '#c8202c'], ['#2f6fd6', '#ffffff'],
+    ['#1f8a52', '#ffc629'], ['#f4f6fa', '#d7262f'], ['#7c3aed', '#ffd24a'],
+  ];
+
+  function giftSprite(i) {
+    return sprite(`gift-${i}`, 24, (g) => {
+      const [box, rib] = GIFT_COLORS[i];
+      const shade = (hex, k) => {
+        const n = parseInt(hex.slice(1), 16);
+        const f = (v) => Math.max(0, Math.min(255, Math.round(v * k)));
+        return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+      };
+      // box
+      let gr = g.createLinearGradient(-14, -6, 14, 16);
+      gr.addColorStop(0, shade(box, 1.12));
+      gr.addColorStop(1, shade(box, 0.72));
+      g.fillStyle = gr;
+      roundRect(g, -13, -4, 26, 20, 2.5); g.fill();
+      // lid
+      gr = g.createLinearGradient(0, -10, 0, -2);
+      gr.addColorStop(0, shade(box, 1.2));
+      gr.addColorStop(1, shade(box, 0.85));
+      g.fillStyle = gr;
+      roundRect(g, -15, -10, 30, 7, 2); g.fill();
+      // ribbons
+      g.fillStyle = rib;
+      g.fillRect(-2.5, -10, 5, 26);
+      g.fillRect(-13, 3, 26, 4);
+      g.fillStyle = 'rgba(255,255,255,0.35)';
+      g.fillRect(-2.5, -10, 1.6, 26);
+      // bow
+      g.fillStyle = rib;
+      g.beginPath(); g.ellipse(-6, -13, 6, 3.6, -0.5, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(6, -13, 6, 3.6, 0.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = shade(rib === '#ffffff' ? '#d8dde8' : rib, 0.8);
+      g.beginPath(); g.arc(0, -11, 3, 0, Math.PI * 2); g.fill();
+    });
+  }
+
+  function dropGift(x, y, vx) {
+    const small = W < 700;
+    gifts.push({
+      x, y,
+      vx: vx * 0.35 + (Math.random() - 0.5) * 40,
+      vy: -60 - Math.random() * 50, // tossed up a little first
+      rot: Math.random() * Math.PI,
+      spin: (Math.random() - 0.5) * 5,
+      size: (small ? 28 : 44) + Math.random() * (small ? 8 : 12),
+      kind: Math.floor(Math.random() * GIFT_COLORS.length),
+      age: 0,
+    });
+  }
+
+  function drawGifts(dt) {
+    for (let i = gifts.length - 1; i >= 0; i--) {
+      const b = gifts[i];
+      b.age += dt;
+      b.vy = Math.min(b.vy + 260 * dt, 230); // gravity, with air drag capping the fall
+      b.vx *= 0.99;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.rot += b.spin * dt;
+      const fade = Math.min(1, Math.max(0, (H * 0.95 - b.y) / (H * 0.2)), Math.max(0, (4.5 - b.age) / 1));
+      if (fade <= 0 || b.y > H + 40) { gifts.splice(i, 1); continue; }
+      // a few sparkles follow each gift
+      if (Math.random() < 0.35) {
+        trail.push({
+          x: b.x + (Math.random() - 0.5) * b.size * 0.6, y: b.y - b.size * 0.3,
+          vx: (Math.random() - 0.5) * 20, vy: -10 - Math.random() * 20,
+          life: 0.8, decay: 1.2, r: 1.2 + Math.random() * 2, gold: true, star: Math.random() < 0.3,
+          tw: 6, ph: Math.random() * 6.28,
+        });
+      }
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot);
+      const img = giftSprite(b.kind);
+      ctx.drawImage(img, -b.size / 2, -b.size / 2, b.size, b.size);
+      ctx.restore();
+    }
   }
 
   /* ---------- loop ---------- */
@@ -429,6 +524,7 @@ function startChristmas(canvas, style) {
         nextSleigh = t + 45; // every 45 s
       }
       drawSleigh(t, dt);
+      drawGifts(dt);
     }
     rafId = requestAnimationFrame(frame);
   }
@@ -462,6 +558,16 @@ function startChristmas(canvas, style) {
     window.removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', onVisibility);
   };
+}
+
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
 }
 
 function hexA(hex, a) {
